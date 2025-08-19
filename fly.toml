@@ -1,0 +1,21 @@
+app = "squadmate-backend"
+primary_region = "ams"
+
+[build]
+  dockerfile = "backend/Dockerfile"
+
+[env]
+  PORT = "4000"
+  FACEIT_API_BASE = "https://open.faceit.com/data/v4"
+  FACEIT_GAME_ID = "cs2"
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 4000
+  processes = ["app"]
+  [[services.ports]]
+    handlers = ["http"]
+    port = 80
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port = 443

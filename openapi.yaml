@@ -1,0 +1,118 @@
+openapi: 3.0.3
+info:
+  title: SquadMate API
+  version: 0.1.0
+servers:
+  - url: http://localhost:4000
+paths:
+  /auth/faceit/oauth/callback:
+    post:
+      summary: Complete Faceit OAuth (stub)
+      responses: { "200": { "description": "OK" } }
+  /me:
+    get:
+      summary: Get current user profile & stats
+      responses:
+        "200":
+          description: OK
+  /me/preferences:
+    put:
+      summary: Save T-roles and CT-positions
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Preferences" } } } }
+      responses: { "200": { "description": "Saved" } }
+  /search/candidates:
+    get:
+      summary: Get next candidate by roles within level band
+      parameters:
+        - in: query
+          name: roles
+          schema: { type: string, example: "IGL,Support" }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 1 }
+      responses: { "200": { "description": "OK" } }
+  /profiles/{userId}:
+    get:
+      summary: Get full profile by user id
+      parameters: [{ in: path, name: userId, required: true, schema: { type: string } }]
+      responses: { "200": { "description": "OK" } }
+  /teams:
+    post:
+      summary: Create or get my team
+      responses: { "200": { "description": "OK" } }
+  /teams/{id}:
+    get:
+      summary: Get team overview
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses: { "200": { "description": "OK" } }
+  /teams/{id}/invite:
+    post:
+      summary: Invite a user to team (checks level band)
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InviteRequest" } } } }
+      responses: { "200": { "description": "Invitation created" }, "409": { "description": "Level band conflict" } }
+  /invitations:
+    get:
+      summary: List my invitations (incoming/outgoing)
+      responses: { "200": { "description": "OK" } }
+  /invitations/{id}/respond:
+    post:
+      summary: Accept or decline an invitation (re-checks level band)
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InvitationResponse" } } } }
+      responses: { "200": { "description": "OK" }, "409": { "description": "Level band conflict" } }
+  /chats:
+    get:
+      summary: List chats
+      responses: { "200": { "description": "OK" } }
+    post:
+      summary: Create chat (team or dm)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CreateChat" } } } }
+      responses: { "200": { "description": "OK" } }
+  /chats/{id}/messages:
+    get:
+      summary: List messages
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses: { "200": { "description": "OK" } }
+    post:
+      summary: Send message
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SendMessage" } } } }
+      responses: { "200": { "description": "OK" } }
+components:
+  schemas:
+    Preferences:
+      type: object
+      properties:
+        t_roles:
+          type: array
+          items: { type: string }
+        ct_maps:
+          type: array
+          items:
+            type: object
+            properties:
+              map_code: { type: string }
+              positions:
+                type: object
+    InviteRequest:
+      type: object
+      properties:
+        to_user: { type: string }
+        role: { type: string }
+    InvitationResponse:
+      type: object
+      properties:
+        action: { type: string, enum: ["accept","decline"] }
+    CreateChat:
+      type: object
+      properties:
+        type: { type: string, enum: ["team","dm"] }
+        team_id: { type: string, nullable: true }
+        members:
+          type: array
+          items: { type: string }
+    SendMessage:
+      type: object
+      properties:
+        text: { type: string }
